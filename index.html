@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador Ciclo Otto Teórico de Aire — Máquinas Alternativas (UNPSJB)</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #d5dce4;
+      --text: #1b2430;
+      --muted: #526071;
+      --primary: #0f4c81;
+      --primary-hover: #0b3a63;
+      --accent: #c0392b;
+      --green: #1e7e4f;
+      --shadow: 0 2px 8px rgba(15, 35, 58, 0.07);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 14px 24px;
+      border-bottom: 4px solid #093257;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.28rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+      color: #dce7f2;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 18px auto 32px;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .constants-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .constants-bar strong {
+      color: var(--text);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-group {
+      margin-bottom: 13px;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.88rem;
+      margin-bottom: 4px;
+    }
+
+    .control-label {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .control-value {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--primary);
+      background: #eef4fa;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-size: 0.86rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 2px 0;
+    }
+
+    .range-limits {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .btn-reset {
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px 14px;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-reset:hover {
+      background: var(--primary-hover);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 11px;
+    }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .kpi-main {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .kpi-sub {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .canvas-wrapper {
+      width: 100%;
+      position: relative;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 430px;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 16px;
+      height: 4px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    thead th {
+      background: var(--primary);
+      color: #ffffff;
+      text-align: left;
+      padding: 9px 10px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:nth-child(even) {
+      background: var(--surface-alt);
+    }
+
+    tbody tr:hover {
+      background: #eef4fa;
+    }
+
+    .col-step {
+      width: 58px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .col-symbol {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .col-num {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .col-eq {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.81rem;
+      color: var(--muted);
+    }
+
+    .states-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .states-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .state-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--primary);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.81rem;
+    }
+
+    .state-card h4 {
+      margin: 0 0 4px;
+      font-size: 0.84rem;
+      color: var(--primary);
+    }
+
+    .state-card div {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Simulador Paramétrico — Ciclo Otto Teórico de Aire (4 Tiempos)</h1>
+    <p>Cátedra Máquinas Alternativas (ME004) · Ingeniería Mecánica UNPSJB · Contraste de Trabajo Práctico N.º 1 (Ej. 7)</p>
+  </header>
+
+  <main class="container">
+    <div class="constants-bar">
+      <span><strong>Fluido:</strong> Aire estándar (gas ideal)</span>
+      <span><strong>R =</strong> 287 J/(kg·K)</span>
+      <span><strong>c<sub>v</sub> =</strong> 718 J/(kg·K)</span>
+      <span><strong>&gamma; =</strong> 1,4</span>
+      <span><strong>Motor:</strong> Monocilíndrico (Z = 1), 4 tiempos</span>
+      <span><strong>Combustible (TP):</strong> Nafta PCI = 11200 kcal/kg (46 892 160 J/kg; 1 kcal = 4186,8 J)</span>
+      <span><strong>1 atm =</strong> 101 325 Pa</span>
+    </div>
+
+    <div class="main-grid">
+      <section class="card" aria-label="Parámetros de entrada">
+        <h2 class="card-title">Parámetros del Motor y Condiciones Iniciales</h2>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label class="control-label" for="slider-vd">Cilindrada unitaria (V<sub>d</sub> / V<sub>c</sub>)</label>
+            <span class="control-value" id="val-vd">500 cm³</span>
+          </div>
+          <input type="range" id="slider-vd" min="100" max="2000" step="10" value="500" />
+          <div class="range-limits"><span>100 cm³</span><span>2000 cm³</span></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label class="control-label" for="slider-r">Relación de compresión (r<sub>c</sub>)</label>
+            <span class="control-value" id="val-r">9,0 : 1</span>
+          </div>
+          <input type="range" id="slider-r" min="6" max="14" step="0.1" value="9" />
+          <div class="range-limits"><span>6 : 1</span><span>14 : 1</span></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label class="control-label" for="slider-p1">Presión inicial en PMI (P<sub>1</sub>)</label>
+            <span class="control-value" id="val-p1">1,00 atm (1,013 bar)</span>
+          </div>
+          <input type="range" id="slider-p1" min="0.80" max="1.20" step="0.01" value="1.00" />
+          <div class="range-limits"><span>0,80 atm</span><span>1,20 atm</span></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label class="control-label" for="slider-t1">Temperatura inicial en PMI (T<sub>1</sub>)</label>
+            <span class="control-value" id="val-t1">20 °C (293,15 K)</span>
+          </div>
+          <input type="range" id="slider-t1" min="0" max="60" step="1" value="20" />
+          <div class="range-limits"><span>0 °C</span><span>60 °C</span></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label class="control-label" for="slider-ac">Relación aire / combustible (A/C)</label>
+            <span class="control-value" id="val-ac">14,7 : 1</span>
+          </div>
+          <input type="range" id="slider-ac" min="12.0" max="18.0" step="0.1" value="14.7" />
+          <div class="range-limits"><span>12,0 : 1</span><span>18,0 : 1</span></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label class="control-label" for="slider-n">Régimen de giro (n)</label>
+            <span class="control-value" id="val-n">3500 rpm</span>
+          </div>
+          <input type="range" id="slider-n" min="1000" max="7000" step="50" value="3500" />
+          <div class="range-limits"><span>1000 rpm</span><span>7000 rpm</span></div>
+        </div>
+
+        <button type="button" class="btn-reset" id="btn-reset">Restaurar valores del TP</button>
+      </section>
+
+      <section class="card" aria-label="Diagrama P-V y resumen de resultados">
+        <h2 class="card-title">
+          <span>Diagrama P–V del Ciclo Otto Teórico</span>
+          <span style="font-size: 0.78rem; font-weight: 500; color: var(--muted);">P [bar] vs. V [cm³]</span>
+        </h2>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">Rendimiento (&eta;<sub>t</sub>)</div>
+            <div class="kpi-main" id="kpi-eta">—</div>
+            <div class="kpi-sub">Ciclo ideal de aire</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Trabajo Neto (W<sub>neto</sub>)</div>
+            <div class="kpi-main" id="kpi-w">—</div>
+            <div class="kpi-sub" id="kpi-w-sub">—</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Presión Media (p<sub>mi</sub>)</div>
+            <div class="kpi-main" id="kpi-pmi">—</div>
+            <div class="kpi-sub" id="kpi-pmi-sub">—</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Par Motor Ideal (M<sub>t</sub>)</div>
+            <div class="kpi-main" id="kpi-mt">—</div>
+            <div class="kpi-sub" id="kpi-mt-sub">—</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Potencia Teórica (N)</div>
+            <div class="kpi-main" id="kpi-n">—</div>
+            <div class="kpi-sub" id="kpi-n-sub">—</div>
+          </div>
+        </div>
+
+        <div class="canvas-wrapper">
+          <canvas id="pv-canvas" aria-label="Gráfico presión versus volumen del ciclo Otto"></canvas>
+        </div>
+
+        <div class="legend-bar">
+          <span class="legend-item"><span class="swatch" style="background:#0f4c81;"></span>1–2 Compresión isoentrópica (80 pts)</span>
+          <span class="legend-item"><span class="swatch" style="background:#c0392b;"></span>2–3 Aporte de calor a V = cte.</span>
+          <span class="legend-item"><span class="swatch" style="background:#1e7e4f;"></span>3–4 Expansión isoentrópica (80 pts)</span>
+          <span class="legend-item"><span class="swatch" style="background:#6c757d;"></span>4–1 Cesión de calor a V = cte.</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="card" aria-label="Tabla de auditoría algorítmica">
+      <h2 class="card-title">
+        <span>Tabla de Resultados en Orden Algorítmico (Auditoría paso a paso)</span>
+        <span style="font-size: 0.78rem; font-weight: 500; color: var(--muted);">Secuencia idéntica al Apunte Teórico de Cálculo</span>
+      </h2>
+
+      <div class="states-strip" id="states-strip">
+        <div class="state-card">
+          <h4>Estado 1 (PMI – Inicio compresión)</h4>
+          <div id="st-1">—</div>
+        </div>
+        <div class="state-card">
+          <h4>Estado 2 (PMS – Fin compresión)</h4>
+          <div id="st-2">—</div>
+        </div>
+        <div class="state-card">
+          <h4>Estado 3 (PMS – Fin aporte calor)</h4>
+          <div id="st-3">—</div>
+        </div>
+        <div class="state-card">
+          <h4>Estado 4 (PMI – Fin expansión)</h4>
+          <div id="st-4">—</div>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th style="text-align:center;">Paso</th>
+              <th>Magnitud</th>
+              <th>Símbolo</th>
+              <th>Ecuación aplicada</th>
+              <th>Valor (Sistema Internacional)</th>
+              <th>Valor (Unidades Técnicas Argentinas)</th>
+            </tr>
+          </thead>
+          <tbody id="audit-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Constantes físicas y metrológicas de cátedra
+      const R_AIRE = 287;           // J/(kg·K)
+      const CV_AIRE = 718;          // J/(kg·K)
+      const GAMMA = 1.4;            // Adimensional
+      const Z_CIL = 1;              // Motor monocilíndrico
+      const ATM_TO_PA = 101325;     // Pa/atm
+      const KCAL_TO_J = 4186.8;     // J/kcal
+      const PCI_KCAL_KG = 11200;    // kcal/kg
+      const PCI_J_KG = PCI_KCAL_KG * KCAL_TO_J; // 46 892 160 J/kg
+      const CV_TO_W = 735.49875;    // W/CV (75 kgm/s * 9.80665 m/s²)
+      const KGM_TO_NM = 9.80665;    // N·m/kgm
+
+      const DEFAULTS = {
+        vd: 500,
+        r: 9,
+        p1: 1.0,
+        t1: 20,
+        ac: 14.7,
+        n: 3500
+      };
+
+      const el = {
+        vd: document.getElementById("slider-vd"),
+        r: document.getElementById("slider-r"),
+        p1: document.getElementById("slider-p1"),
+        t1: document.getElementById("slider-t1"),
+        ac: document.getElementById("slider-ac"),
+        n: document.getElementById("slider-n"),
+        valVd: document.getElementById("val-vd"),
+        valR: document.getElementById("val-r"),
+        valP1: document.getElementById("val-p1"),
+        valT1: document.getElementById("val-t1"),
+        valAc: document.getElementById("val-ac"),
+        valN: document.getElementById("val-n"),
+        btnReset: document.getElementById("btn-reset"),
+        kpiEta: document.getElementById("kpi-eta"),
+        kpiW: document.getElementById("kpi-w"),
+        kpiWSub: document.getElementById("kpi-w-sub"),
+        kpiPmi: document.getElementById("kpi-pmi"),
+        kpiPmiSub: document.getElementById("kpi-pmi-sub"),
+        kpiMt: document.getElementById("kpi-mt"),
+        kpiMtSub: document.getElementById("kpi-mt-sub"),
+        kpiN: document.getElementById("kpi-n"),
+        kpiNSub: document.getElementById("kpi-n-sub"),
+        st1: document.getElementById("st-1"),
+        st2: document.getElementById("st-2"),
+        st3: document.getElementById("st-3"),
+        st4: document.getElementById("st-4"),
+        tbody: document.getElementById("audit-tbody"),
+        canvas: document.getElementById("pv-canvas")
+      };
+
+      function fmt(num, decimals) {
+        return num.toLocaleString("es-AR", {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+      }
+
+      function fmtSci(num, sig) {
+        return num.toExponential(sig).replace(".", ",");
+      }
+
+      function calcularCiclo() {
+        const Vc_cm3 = parseFloat(el.vd.value);
+        const rc = parseFloat(el.r.value);
+        const P1_atm = parseFloat(el.p1.value);
+        const t1_C = parseFloat(el.t1.value);
+        const AC = parseFloat(el.ac.value);
+        const n_rpm = parseFloat(el.n.value);
+
+        // Conversión de entradas al Sistema Internacional (SI)
+        const Vc = Vc_cm3 * 1e-6;            // m³
+        const P1 = P1_atm * ATM_TO_PA;       // Pa
+        const T1 = t1_C + 273.15;            // K
+
+        // Secuencia algorítmica del Apunte Teórico (Pasos 1 a 16)
+        // Paso 1: Volumen de cámara de combustión
+        const Vcc = Vc / (rc - 1);           // m³
+
+        // Paso 2: Volúmenes característicos
+        const V1 = Vcc + Vc;                 // m³ (PMI)
+        const V2 = Vcc;                      // m³ (PMS)
+        const V3 = V2;                       // m³ (PMS)
+        const V4 = V1;                       // m³ (PMI)
+
+        // Paso 3: Masa de aire atrapada
+        const m_aire = (P1 * V1) / (R_AIRE * T1); // kg
+
+        // Paso 4: Masa de combustible
+        const m_comb = m_aire / AC;          // kg
+
+        // Paso 5: Calor aportado al ciclo
+        const Q_in = m_comb * PCI_J_KG;      // J
+
+        // Paso 6: Presión al final de la compresión (1-2)
+        const P2 = P1 * Math.pow(rc, GAMMA); // Pa
+
+        // Paso 7: Temperatura al final de la compresión (1-2)
+        const T2 = T1 * Math.pow(rc, GAMMA - 1); // K
+
+        // Paso 8: Temperatura máxima del ciclo (2-3)
+        const T3 = T2 + Q_in / (m_aire * CV_AIRE); // K
+
+        // Paso 9: Presión máxima del ciclo (2-3)
+        const P3 = P2 * (T3 / T2);           // Pa
+
+        // Paso 10: Presión al final de la expansión (3-4)
+        const P4 = P3 / Math.pow(rc, GAMMA); // Pa
+
+        // Paso 11: Temperatura al final de la expansión (3-4)
+        const T4 = T3 / Math.pow(rc, GAMMA - 1); // K
+
+        // Paso 12: Trabajo neto por ciclo y por cilindro
+        const W_neto = m_aire * CV_AIRE * ((T3 - T4) - (T2 - T1)); // J
+
+        // Paso 13: Rendimiento térmico ideal
+        const eta_t = 1 - 1 / Math.pow(rc, GAMMA - 1); // Adimensional
+
+        // Paso 14: Presión media indicada
+        const p_mi = W_neto / Vc;            // Pa
+
+        // Paso 15: Potencia efectiva teórica (motor 4 tiempos, Z = 1)
+        const N_W = (W_neto * Z_CIL * n_rpm) / 120; // W
+
+        // Paso 16: Par motor ideal (4 tiempos, Z = 1)
+        const M_t = (W_neto * Z_CIL) / (4 * Math.PI); // N·m
+
+        return {
+          inputs: { Vc_cm3, rc, P1_atm, t1_C, AC, n_rpm },
+          si: {
+            Vc, Vcc, V1, V2, V3, V4,
+            m_aire, m_comb, Q_in,
+            P1, T1, P2, T2, P3, T3, P4, T4,
+            W_neto, eta_t, p_mi, N_W, M_t
+          }
+        };
+      }
+
+      function actualizarEtiquetasControles(inp, si) {
+        el.valVd.textContent = fmt(inp.Vc_cm3, 0) + " cm³";
+        el.valR.textContent = fmt(inp.rc, 1) + " : 1";
+        el.valP1.textContent = fmt(inp.P1_atm, 2) + " atm (" + fmt(si.P1 * 1e-5, 3) + " bar)";
+        el.valT1.textContent = fmt(inp.t1_C, 0) + " °C (" + fmt(si.T1, 2) + " K)";
+        el.valAc.textContent = fmt(inp.AC, 1) + " : 1";
+        el.valN.textContent = fmt(inp.n_rpm, 0) + " rpm";
+      }
+
+      function actualizarKPIs(si) {
+        el.kpiEta.textContent = fmt(si.eta_t * 100, 2) + " %";
+        el.kpiW.textContent = fmt(si.W_neto * 1e-3, 3) + " kJ";
+        el.kpiWSub.textContent = fmt(si.W_neto, 1) + " J / ciclo";
+        el.kpiPmi.textContent = fmt(si.p_mi * 1e-5, 2) + " bar";
+        el.kpiPmiSub.textContent = fmt(si.p_mi * 1e-3, 1) + " kPa";
+        el.kpiMt.textContent = fmt(si.M_t, 2) + " N·m";
+        el.kpiMtSub.textContent = fmt(si.M_t / KGM_TO_NM, 2) + " kgm";
+        el.kpiN.textContent = fmt(si.N_W * 1e-3, 2) + " kW";
+        el.kpiNSub.textContent = fmt(si.N_W / CV_TO_W, 2) + " CV";
+      }
+
+      function actualizarEstados(si) {
+        const line = (V, P, T) =>
+          "V = " + fmt(V * 1e6, 2) + " cm³<br>" +
+          "P = " + fmt(P * 1e-5, 2) + " bar<br>" +
+          "T = " + fmt(T, 2) + " K (" + fmt(T - 273.15, 1) + " °C)";
+
+        el.st1.innerHTML = line(si.V1, si.P1, si.T1);
+        el.st2.innerHTML = line(si.V2, si.P2, si.T2);
+        el.st3.innerHTML = line(si.V3, si.P3, si.T3);
+        el.st4.innerHTML = line(si.V4, si.P4, si.T4);
+      }
+
+      function actualizarTabla(si) {
+        const rows = [
+          {
+            paso: "1",
+            mag: "Volumen de cámara de combustión",
+            sim: "V<sub>cc</sub>",
+            eq: "V<sub>c</sub> / (r<sub>c</sub> - 1)",
+            siVal: fmtSci(si.Vcc, 4) + " m³",
+            arVal: fmt(si.Vcc * 1e6, 2) + " cm³"
+          },
+          {
+            paso: "2",
+            mag: "Volumen total en el PMI",
+            sim: "V<sub>1</sub> = V<sub>4</sub>",
+            eq: "V<sub>cc</sub> + V<sub>c</sub>",
+            siVal: fmtSci(si.V1, 4) + " m³",
+            arVal: fmt(si.V1 * 1e6, 2) + " cm³"
+          },
+          {
+            paso: "3",
+            mag: "Masa de aire atrapada",
+            sim: "m<sub>aire</sub>",
+            eq: "(P<sub>1</sub> · V<sub>1</sub>) / (R · T<sub>1</sub>)",
+            siVal: fmtSci(si.m_aire, 4) + " kg",
+            arVal: fmt(si.m_aire * 1000, 4) + " g"
+          },
+          {
+            paso: "4",
+            mag: "Masa de combustible teórica",
+            sim: "m<sub>comb</sub>",
+            eq: "m<sub>aire</sub> / (A/C)",
+            siVal: fmtSci(si.m_comb, 4) + " kg",
+            arVal: fmt(si.m_comb * 1000, 5) + " g"
+          },
+          {
+            paso: "5",
+            mag: "Calor aportado al ciclo",
+            sim: "Q<sub>in</sub>",
+            eq: "m<sub>comb</sub> · PCI",
+            siVal: fmt(si.Q_in, 2) + " J",
+            arVal: fmt(si.Q_in * 1e-3, 4) + " kJ"
+          },
+          {
+            paso: "6",
+            mag: "Presión de fin de compresión",
+            sim: "P<sub>2</sub>",
+            eq: "P<sub>1</sub> · r<sub>c</sub><sup>&gamma;</sup>",
+            siVal: fmt(si.P2, 0) + " Pa",
+            arVal: fmt(si.P2 * 1e-5, 3) + " bar"
+          },
+          {
+            paso: "7",
+            mag: "Temperatura de fin de compresión",
+            sim: "T<sub>2</sub>",
+            eq: "T<sub>1</sub> · r<sub>c</sub><sup>&gamma;-1</sup>",
+            siVal: fmt(si.T2, 2) + " K",
+            arVal: fmt(si.T2 - 273.15, 2) + " °C"
+          },
+          {
+            paso: "8",
+            mag: "Temperatura máxima del ciclo",
+            sim: "T<sub>3</sub>",
+            eq: "T<sub>2</sub> + Q<sub>in</sub> / (m<sub>aire</sub> · c<sub>v</sub>)",
+            siVal: fmt(si.T3, 2) + " K",
+            arVal: fmt(si.T3 - 273.15, 2) + " °C"
+          },
+          {
+            paso: "9",
+            mag: "Presión máxima del ciclo",
+            sim: "P<sub>3</sub>",
+            eq: "P<sub>2</sub> · (T<sub>3</sub> / T<sub>2</sub>)",
+            siVal: fmt(si.P3, 0) + " Pa",
+            arVal: fmt(si.P3 * 1e-5, 3) + " bar"
+          },
+          {
+            paso: "10",
+            mag: "Presión de fin de expansión",
+            sim: "P<sub>4</sub>",
+            eq: "P<sub>3</sub> / r<sub>c</sub><sup>&gamma;</sup>",
+            siVal: fmt(si.P4, 0) + " Pa",
+            arVal: fmt(si.P4 * 1e-5, 3) + " bar"
+          },
+          {
+            paso: "11",
+            mag: "Temperatura de fin de expansión",
+            sim: "T<sub>4</sub>",
+            eq: "T<sub>3</sub> / r<sub>c</sub><sup>&gamma;-1</sup>",
+            siVal: fmt(si.T4, 2) + " K",
+            arVal: fmt(si.T4 - 273.15, 2) + " °C"
+          },
+          {
+            paso: "12",
+            mag: "Trabajo neto por ciclo",
+            sim: "W<sub>neto</sub>",
+            eq: "m<sub>aire</sub> · c<sub>v</sub> · [(T<sub>3</sub> - T<sub>4</sub>) - (T<sub>2</sub> - T<sub>1</sub>)]",
+            siVal: fmt(si.W_neto, 2) + " J",
+            arVal: fmt(si.W_neto * 1e-3, 4) + " kJ (" + fmt(si.W_neto / KGM_TO_NM, 2) + " kgm)"
+          },
+          {
+            paso: "13",
+            mag: "Rendimiento térmico ideal",
+            sim: "&eta;<sub>t</sub>",
+            eq: "1 - 1 / r<sub>c</sub><sup>&gamma;-1</sup>",
+            siVal: fmt(si.eta_t, 5) + " (-)",
+            arVal: fmt(si.eta_t * 100, 2) + " %"
+          },
+          {
+            paso: "14",
+            mag: "Presión media indicada",
+            sim: "p<sub>mi</sub>",
+            eq: "W<sub>neto</sub> / V<sub>c</sub>",
+            siVal: fmt(si.p_mi, 0) + " Pa",
+            arVal: fmt(si.p_mi * 1e-5, 3) + " bar"
+          },
+          {
+            paso: "15",
+            mag: "Potencia efectiva teórica (4T)",
+            sim: "N",
+            eq: "(W<sub>neto</sub> · Z · n) / 120",
+            siVal: fmt(si.N_W, 1) + " W",
+            arVal: fmt(si.N_W * 1e-3, 3) + " kW / " + fmt(si.N_W / CV_TO_W, 2) + " CV"
+          },
+          {
+            paso: "16",
+            mag: "Par motor ideal (4T)",
+            sim: "M<sub>t</sub>",
+            eq: "(W<sub>neto</sub> · Z) / (4&pi;)",
+            siVal: fmt(si.M_t, 3) + " N·m",
+            arVal: fmt(si.M_t / KGM_TO_NM, 3) + " kgm"
+          }
+        ];
+
+        el.tbody.innerHTML = rows
+          .map(
+            (r) =>
+              `<tr>
+                <td class="col-step">${r.paso}</td>
+                <td>${r.mag}</td>
+                <td class="col-symbol">${r.sim}</td>
+                <td class="col-eq">${r.eq}</td>
+                <td class="col-num">${r.siVal}</td>
+                <td class="col-num">${r.arVal}</td>
+              </tr>`
+          )
+          .join("");
+      }
+
+      function niceStep(maxVal, targetTicks) {
+        const raw = maxVal / targetTicks;
+        const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+        const norm = raw / mag;
+        let step;
+        if (norm <= 1) step = 1;
+        else if (norm <= 2) step = 2;
+        else if (norm <= 2.5) step = 2.5;
+        else if (norm <= 5) step = 5;
+        else step = 10;
+        return step * mag;
+      }
+
+      function drawArrow(ctx, x1, y1, x2, y2, color) {
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        const headLen = 9;
+        ctx.save();
+        ctx.fillStyle = color;
+        ctx.translate(x2, y2);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-headLen, -4.5);
+        ctx.lineTo(-headLen, 4.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function dibujarDiagramaPV(si) {
+        const canvas = el.canvas;
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const width = Math.max(320, Math.round(rect.width));
+        const height = 430;
+
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+
+        // Márgenes amplios para evitar recortes en el vértice 3 o en los ejes
+        const pad = { top: 34, right: 32, bottom: 54, left: 72 };
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+
+        // Magnitudes en unidades gráficas: V en cm³, P en bar
+        const Vcc_cm3 = si.Vcc * 1e6;
+        const V1_cm3 = si.V1 * 1e6;
+        const P1_bar = si.P1 * 1e-5;
+        const P2_bar = si.P2 * 1e-5;
+        const P3_bar = si.P3 * 1e-5;
+        const P4_bar = si.P4 * 1e-5;
+
+        // Escalas con holgura superior para que el punto 3 y su etiqueta nunca queden recortados
+        const vStep = niceStep(V1_cm3 * 1.08, 6);
+        const vMax = Math.ceil((V1_cm3 * 1.06) / vStep) * vStep;
+
+        const pStep = niceStep(P3_bar * 1.14, 6);
+        const pMax = Math.ceil((P3_bar * 1.12) / pStep) * pStep;
+
+        const mapX = (v) => pad.left + (v / vMax) * plotW;
+        const mapY = (p) => pad.top + plotH - (p / pMax) * plotH;
+
+        // Fondo del área gráfica
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = "#fcfdff";
+        ctx.fillRect(pad.left, pad.top, plotW, plotH);
+
+        // Grilla y ticks
+        ctx.font = "12px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        ctx.lineWidth = 1;
+
+        for (let p = 0; p <= pMax + 1e-9; p += pStep) {
+          const y = mapY(p);
+          ctx.strokeStyle = "#e6ecf2";
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(pad.left + plotW, y);
+          ctx.stroke();
+
+          ctx.fillStyle = "#4b5563";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillText(fmt(p, pStep < 1 ? 1 : 0), pad.left - 8, y);
+        }
+
+        for (let v = 0; v <= vMax + 1e-9; v += vStep) {
+          const x = mapX(v);
+          ctx.strokeStyle = "#e6ecf2";
+          ctx.beginPath();
+          ctx.moveTo(x, pad.top);
+          ctx.lineTo(x, pad.top + plotH);
+          ctx.stroke();
+
+          ctx.fillStyle = "#4b5563";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.fillText(fmt(v, 0), x, pad.top + plotH + 8);
+        }
+
+        // Líneas de referencia PMS (Vcc) y PMI (V1)
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = "#9aa8b8";
+        ctx.lineWidth = 1;
+        [
+          { v: Vcc_cm3, label: "PMS (Vcc)" },
+          { v: V1_cm3, label: "PMI (V1)" }
+        ].forEach((ref) => {
+          const x = mapX(ref.v);
+          ctx.beginPath();
+          ctx.moveTo(x, pad.top);
+          ctx.lineTo(x, pad.top + plotH);
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        // Generación de curvas adiabáticas con N_PTS = 80 puntos intermedios (>= 50)
+        const N_PTS = 80;
+        const ptsComp = [];
+        for (let i = 0; i <= N_PTS; i++) {
+          const v = V1_cm3 - (i / N_PTS) * (V1_cm3 - Vcc_cm3);
+          const p = P1_bar * Math.pow(V1_cm3 / v, GAMMA);
+          ptsComp.push({ x: mapX(v), y: mapY(p), v, p });
+        }
+
+        const ptsExp = [];
+        for (let i = 0; i <= N_PTS; i++) {
+          const v = Vcc_cm3 + (i / N_PTS) * (V1_cm3 - Vcc_cm3);
+          const p = P3_bar * Math.pow(Vcc_cm3 / v, GAMMA);
+          ptsExp.push({ x: mapX(v), y: mapY(p), v, p });
+        }
+
+        // Sombreado del área encerrada (Trabajo neto)
+        ctx.save();
+        ctx.fillStyle = "rgba(15, 76, 129, 0.10)";
+        ctx.beginPath();
+        ctx.moveTo(ptsComp[0].x, ptsComp[0].y);
+        for (let i = 1; i < ptsComp.length; i++) ctx.lineTo(ptsComp[i].x, ptsComp[i].y);
+        ctx.lineTo(ptsExp[0].x, ptsExp[0].y);
+        for (let i = 1; i < ptsExp.length; i++) ctx.lineTo(ptsExp[i].x, ptsExp[i].y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Ejes principales
+        ctx.strokeStyle = "#1f2937";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, pad.top + plotH);
+        ctx.lineTo(pad.left + plotW, pad.top + plotH);
+        ctx.stroke();
+
+        // Títulos de ejes
+        ctx.fillStyle = "#1b2430";
+        ctx.font = "bold 12.5px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText("Volumen V [cm³]", pad.left + plotW / 2, height - 8);
+
+        ctx.save();
+        ctx.translate(18, pad.top + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText("Presión P [bar]", 0, 0);
+        ctx.restore();
+
+        // Tramo 1-2: Compresión adiabática
+        ctx.strokeStyle = "#0f4c81";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(ptsComp[0].x, ptsComp[0].y);
+        for (let i = 1; i < ptsComp.length; i++) ctx.lineTo(ptsComp[i].x, ptsComp[i].y);
+        ctx.stroke();
+        const midC = Math.floor(N_PTS * 0.45);
+        drawArrow(ctx, ptsComp[midC - 1].x, ptsComp[midC - 1].y, ptsComp[midC + 1].x, ptsComp[midC + 1].y, "#0f4c81");
+
+        // Tramo 2-3: Aporte de calor isócoro
+        const x2 = mapX(Vcc_cm3);
+        const y2 = mapY(P2_bar);
+        const y3 = mapY(P3_bar);
+        ctx.strokeStyle = "#c0392b";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2, y3);
+        ctx.stroke();
+        drawArrow(ctx, x2, (y2 + y3) / 2 + 6, x2, (y2 + y3) / 2 - 6, "#c0392b");
+
+        // Tramo 3-4: Expansión adiabática
+        ctx.strokeStyle = "#1e7e4f";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(ptsExp[0].x, ptsExp[0].y);
+        for (let i = 1; i < ptsExp.length; i++) ctx.lineTo(ptsExp[i].x, ptsExp[i].y);
+        ctx.stroke();
+        const midE = Math.floor(N_PTS * 0.45);
+        drawArrow(ctx, ptsExp[midE - 1].x, ptsExp[midE - 1].y, ptsExp[midE + 1].x, ptsExp[midE + 1].y, "#1e7e4f");
+
+        // Tramo 4-1: Cesión de calor isócora
+        const x1 = mapX(V1_cm3);
+        const y1 = mapY(P1_bar);
+        const y4 = mapY(P4_bar);
+        ctx.strokeStyle = "#6c757d";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(x1, y4);
+        ctx.lineTo(x1, y1);
+        ctx.stroke();
+        drawArrow(ctx, x1, (y4 + y1) / 2 - 5, x1, (y4 + y1) / 2 + 5, "#6c757d");
+
+        // Vértices y etiquetas (1, 2, 3, 4)
+        const vertices = [
+          {
+            id: "1",
+            x: x1,
+            y: y1,
+            dx: -10,
+            dy: -10,
+            align: "right",
+            text: `1 (${fmt(P1_bar, 2)} bar)`
+          },
+          {
+            id: "2",
+            x: x2,
+            y: y2,
+            dx: 10,
+            dy: 4,
+            align: "left",
+            text: `2 (${fmt(P2_bar, 1)} bar)`
+          },
+          {
+            id: "3",
+            x: x2,
+            y: y3,
+            dx: 10,
+            dy: -2,
+            align: "left",
+            text: `3 (${fmt(P3_bar, 1)} bar)`
+          },
+          {
+            id: "4",
+            x: x1,
+            y: y4,
+            dx: -10,
+            dy: -10,
+            align: "right",
+            text: `4 (${fmt(P4_bar, 2)} bar)`
+          }
+        ];
+
+        vertices.forEach((vtx) => {
+          ctx.fillStyle = "#ffffff";
+          ctx.strokeStyle = "#1b2430";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(vtx.x, vtx.y, 4.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = "bold 12px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+          ctx.textAlign = vtx.align;
+          ctx.textBaseline = "middle";
+
+          const tx = vtx.x + vtx.dx;
+          const ty = Math.max(pad.top + 10, Math.min(pad.top + plotH - 10, vtx.y + vtx.dy));
+          const textW = ctx.measureText(vtx.text).width;
+          const boxX = vtx.align === "left" ? tx - 4 : tx - textW - 4;
+
+          ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+          ctx.fillRect(boxX, ty - 9, textW + 8, 18);
+
+          ctx.fillStyle = "#1b2430";
+          ctx.fillText(vtx.text, tx, ty);
+        });
+      }
+
+      function actualizarTodo() {
+        const res = calcularCiclo();
+        actualizarEtiquetasControles(res.inputs, res.si);
+        actualizarKPIs(res.si);
+        actualizarEstados(res.si);
+        actualizarTabla(res.si);
+        dibujarDiagramaPV(res.si);
+      }
+
+      function restaurarDefaults() {
+        el.vd.value = DEFAULTS.vd;
+        el.r.value = DEFAULTS.r;
+        el.p1.value = DEFAULTS.p1;
+        el.t1.value = DEFAULTS.t1;
+        el.ac.value = DEFAULTS.ac;
+        el.n.value = DEFAULTS.n;
+        actualizarTodo();
+      }
+
+      [el.vd, el.r, el.p1, el.t1, el.ac, el.n].forEach((slider) => {
+        slider.addEventListener("input", actualizarTodo);
+      });
+
+      el.btnReset.addEventListener("click", restaurarDefaults);
+      window.addEventListener("resize", actualizarTodo);
+
+      actualizarTodo();
+    })();
+  </script>
+</body>
+<footer style="max-width:1320px;margin:0 auto 28px;padding:12px 16px;font-size:0.82rem;color:#526071;border-top:1px solid #d5dce4;">
+  <strong>Recurso Educativo Abierto (REA):</strong> Simulador Paramétrico Ciclo Otto Teórico de Aire · Cátedra Máquinas Alternativas (ME004), Facultad de Ingeniería, UNPSJB. Autor: Ing. Silvio Nicolás Almonacid Cerrutti. Licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">Creative Commons Atribución-CompartirIgual 4.0 Internacional (CC BY-SA 4.0)</a>.
+</footer>
+</html>
